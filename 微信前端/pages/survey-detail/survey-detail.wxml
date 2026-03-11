@@ -1,0 +1,75 @@
+<view class="container">
+  <view class="header">
+    <text class="title">{{title}}</text>
+  </view>
+
+  <view class="description-wrap" wx:if="{{description}}">
+    <text class="description-label">问卷描述</text>
+    <text class="description-text">{{description}}</text>
+  </view>
+
+  <view class="status" wx:if="{{loading}}">加载中...</view>
+  <view class="status" wx:elif="{{!loading && questions.length === 0}}">暂无题目</view>
+
+  <view class="question-list" wx:else>
+    <view class="question-card" wx:for="{{questions}}" wx:for-item="question" wx:key="id">
+      <view class="question-title">
+        <text class="question-index">{{question.orderNo || (index + 1)}}.</text>
+        <text class="question-name">{{question.name}}</text>
+      </view>
+      <text class="question-type">{{question.typeLabel}}</text>
+      <text class="question-content">{{question.content}}</text>
+
+      <view class="question-images" wx:if="{{question.imageUrls.length}}">
+        <image wx:for="{{question.imageUrls}}" wx:for-item="imgUrl" wx:key="index" class="question-image" src="{{imgUrl}}" mode="aspectFill"></image>
+      </view>
+
+      <view class="options" wx:if="{{question.type === 'single'}}">
+        <view class="option {{question.selectedOptionKey === option.optionKey ? 'option-selected' : ''}}"
+              wx:for="{{question.options}}"
+              wx:for-item="option"
+              wx:key="optionKey"
+              data-qid="{{question.id}}"
+              data-key="{{option.optionKey}}"
+              bindtap="handleSingleSelect">
+          <text class="option-key">{{option.optionKey}}</text>
+          <text class="option-text">{{option.optionText}}</text>
+        </view>
+      </view>
+
+      <view class="options" wx:if="{{question.type === 'multi'}}">
+        <view class="option {{option.selected ? 'option-selected' : ''}}"
+              wx:for="{{question.options}}"
+              wx:for-item="option"
+              wx:key="optionKey"
+              data-qid="{{question.id}}"
+              data-key="{{option.optionKey}}"
+              bindtap="handleMultiToggle">
+          <text class="option-key">{{option.optionKey}}</text>
+          <text class="option-text">{{option.optionText}}</text>
+        </view>
+      </view>
+
+      <view class="judge-hint" wx:if="{{question.type === 'judge'}}">
+        <view class="judge-options">
+          <view class="judge-option {{question.judgeValue === 'true' ? 'option-selected' : ''}}" data-qid="{{question.id}}" data-value="true" bindtap="handleJudgeSelect">对</view>
+          <view class="judge-option {{question.judgeValue === 'false' ? 'option-selected' : ''}}" data-qid="{{question.id}}" data-value="false" bindtap="handleJudgeSelect">错</view>
+        </view>
+      </view>
+
+      <view class="text-answer" wx:if="{{question.type === 'text'}}">
+        <textarea class="text-input" placeholder="请输入你的答案" data-qid="{{question.id}}" bindinput="handleTextInput" value="{{question.answerText}}"></textarea>
+      </view>
+
+      <view class="answer" wx:if="{{showAnswers}}">
+        <text class="answer-label">参考答案：</text>
+        <text class="answer-text">{{question.referenceAnswer || '暂无答案'}}</text>
+        <text class="answer-result {{question.isCorrect ? 'answer-correct' : 'answer-wrong'}}">
+          {{question.isCorrect ? '正确' : '错误'}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <button wx:if="{{!showAnswers}}" class="submit-btn" bindtap="handleSubmit">提交</button>
+</view>

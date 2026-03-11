@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.beautiful.common.sql.dao.SurveyDao">
+<select id="surveyNames" resultType="com.example.beautiful.common.sql.pojo.SurveyPojo">
+    select title,description,created_at,updated_at from survey ;
+</select>
+<insert id="createSurvey" parameterType="com.example.beautiful.common.sql.pojo.SurveyPojo">
+    insert into survey(title,author) values(#{title},#{author})
+</insert>
+    <insert id="insertQuestion" useGeneratedKeys="true" keyProperty="id" keyColumn="id" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        insert into survey_question(survey_id,name,content,type,reference_answer,order_no) values(#{surveyID},#{name},#{content},#{type},#{referenceAnswer},#{orderNo});
+    </insert>
+    <insert id="insertOption" parameterType="com.example.beautiful.common.pojo.OptionPojo">
+        insert into survey_option(question_id,option_key,option_text,order_no) values(#{questionId},#{optionKey},#{optionText},#{orderNo})
+    </insert>
+    <insert id="insertSurveySubmission" parameterType="com.example.beautiful.common.pojo.SubmitSurveyPojo">
+        insert into survey_submission(survey_id,uploader) values (#{surveyId},#{uploader});
+    </insert>
+    <insert id="insertSurveyStats" parameterType="java.lang.Integer">
+        insert into survey_stats(survey_id) values (#{surveyId});
+    </insert>
+    <update id="updateSurveyStats" parameterType="java.lang.Integer">
+        update survey_stats SET submit_count = submit_count+1 where survey_id=#{surveyId};
+    </update>
+    <insert id="incrementSubmitCount" parameterType="java.lang.Integer">
+        insert into survey_stats(survey_id, submit_count)
+        values(#{surveyId}, 1)
+        on duplicate key update
+            submit_count = submit_count + 1,
+            updated_at = current_timestamp
+        ;
+    </insert>
+    <select id="searchSuvey" parameterType="java.lang.String" resultType="com.example.beautiful.common.sql.pojo.SurveyPojo">
+        select id,title,description,created_at,updated_at,author from survey where title=#{title};
+    </select>
+    <select id="list" parameterType="java.lang.String" resultType="com.example.beautiful.common.sql.pojo.SurveyPojo">
+        select * from survey where author=#{username};
+    </select>
+    <select id="listall" parameterType="java.lang.String" resultType="com.example.beautiful.common.sql.pojo.SurveyPojo">
+        select * from survey;
+    </select>
+
+    <select id="getQuestionId" parameterType="com.example.beautiful.common.sql.pojo.SurveyPojo" resultType="java.lang.Integer">
+        select id from survey_question where survey_id=#{surveyID} and order_no=#{orderNo};
+    </select>
+    <select id="getQuestions" parameterType="java.lang.Integer" resultType="com.example.beautiful.common.pojo.QuestionPojo">
+        select  * from survey_question where survey_id=#{surveyID};
+    </select>
+    <select id="getOptions" parameterType="java.lang.Integer" resultType="com.example.beautiful.common.pojo.OptionPojo">
+        select * from survey_option where question_id=#{QuestionID};
+    </select>
+    <delete id="deleteQuestion" parameterType="java.lang.Integer">
+        delete from survey_question where id=#{ID};
+    </delete>
+    <delete id="deleteOption" parameterType="java.lang.Integer">
+        delete from survey_option where id=#{ID};
+    </delete>
+    <delete id="deleteOptionByQuestionId" parameterType="java.lang.Integer">
+        delete from survey_option where question_id=#{ID};
+    </delete>
+    <delete id="deleteSurvey" parameterType="java.lang.Integer">
+        delete from survey where id=#{ID};
+    </delete>
+    <update id="updateQuestion" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        update survey_question SET name=#{name},content=#{content},type=#{type},reference_answer=#{referenceAnswer} where id=#{id};
+    </update>
+    <update id="updateQuestionPic" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        update survey_question SET pic_url=#{picUrl} where id=#{id};
+    </update>
+    <update id="updateSurveyDesc" parameterType="com.example.beautiful.common.pojo.SubmitSurveyPojo">
+        update survey SET description=#{description} where id=#{surveyId};
+    </update>
+    <delete id="deleteSurveySubmission" parameterType="java.lang.Integer">
+        delete from survey_submission where survey_id=#{surveyId};
+    </delete>
+    <delete id="deleteSurveyStats" parameterType="java.lang.Integer">
+        delete from survey_stats where survey_id=#{surveyId};
+    </delete>
+    <delete id="deleteSurveySubmissionAnswer" parameterType="java.lang.Integer">
+        delete from survey_submission_answer where survey_id=#{surveyId};
+    </delete>
+    <delete id="deleteSurveyQuestionStats" parameterType="java.lang.Integer">
+        delete from survey_question_stats where survey_id=#{surveyId};
+    </delete>
+    <insert id="insertSurveyQuestionStats" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        insert into survey_question_stats(survey_id,question_id) values (#{surveyID},#{id});
+    </insert>
+    <insert id="insertSurveySubmissionAnswer" parameterType="com.example.beautiful.common.pojo.SubmitQuestionPojo">
+        insert into survey_submission_answer(submission_id,survey_id,question_id,question_type,answer_text,answer_judge,answer_single_key,answer_multi_keys,reference_answer,is_correct)
+        values (#{submissionId},#{surveyId},#{questionId},#{questionType},#{answerText},#{answerJudge},#{answerSingleKey},#{answerMultiKeys},#{referenceAnswer},#{isCorrect});
+    </insert>
+    <select id="selectSubmissionAnswer" resultType="com.example.beautiful.common.pojo.SubmitQuestionPojo" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        select * from survey_submission_answer where survey_id=#{surveyID} and question_id=#{id};
+    </select>
+    <select id="selectUploaderAnswer" resultType="com.example.beautiful.common.pojo.SubmitQuestionPojo" parameterType="com.example.beautiful.common.pojo.SubmitQuestionPojo">
+        select * from survey_submission_answer where survey_id=#{surveyId} and submission_id=#{submissionId};
+
+    </select>
+    <select id="selectSubmissionId" parameterType="com.example.beautiful.common.pojo.SubmitSurveyPojo" resultType="java.lang.Integer">
+        select id from survey_submission where survey_id=#{surveyId} and uploader=#{uploader}
+                                         ORDER BY submitted_at DESC, id DESC LIMIT 1;
+    </select>
+    <select id="selectAllSubmissionId" parameterType="java.lang.Integer" resultType="com.example.beautiful.common.pojo.SubmissionPojo">
+        select id,survey_id,uploader from survey_submission where survey_id=#{surveyId};
+    </select>
+    <update id="update_question_stats_correct" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        update survey_question_stats SET submit_count=submit_count+1,
+                                         correct_count=correct_count+1,
+                                         correct_rate= (correct_count + 1) / (submit_count + 1)
+                                     where survey_id=#{surveyID} and question_id=#{id};
+
+    </update>
+    <update id="update_question_stats_wrong" parameterType="com.example.beautiful.common.pojo.QuestionPojo">
+        update survey_question_stats SET submit_count=submit_count+1,
+                                         correct_count=correct_count,
+                                         correct_rate= (correct_count) / (submit_count + 1)
+        where survey_id=#{surveyID} and question_id=#{id};
+
+    </update>
+    <select id="selectSurveySubmission" resultType="com.example.beautiful.common.pojo.SubmissionPojo" parameterType="java.lang.Integer">
+        select * from survey_submission where survey_id=#{surveyId};
+    </select>
+
+</mapper>

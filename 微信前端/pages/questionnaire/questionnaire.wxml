@@ -1,0 +1,18 @@
+<view class="container">
+  <text class="title">问卷调查</text>
+
+  <view class="list">
+    <view wx:if="{{loading}}" class="status">加载中...</view>
+    <view wx:elif="{{surveys.length === 0}}" class="status">暂无问卷</view>
+    <view wx:else class="grid">
+      <view class="card" wx:for="{{surveys}}" wx:key="id" style="background-image: {{item.cardBg}};" data-id="{{item.id}}" data-title="{{item.title}}" data-description="{{item.description || ''}}" bindtap="handleSurveyTap">
+        <text class="card-title">{{item.title}}</text>
+        <text class="card-meta">作者：{{item.author || '未知作者'}}</text>
+        <text class="card-meta">创建时间：{{item.formattedCreatedAt || item.createdAt || ''}}</text>
+        <view class="card-desc">
+          <text class="card-desc-text">{{item.description || '暂无描述'}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

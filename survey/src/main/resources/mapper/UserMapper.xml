@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.beautiful.common.sql.dao.UserDao">
+    <update id="initAdmin" parameterType="com.example.beautiful.common.pojo.LoginPojo">
+        update users SET `password_hash`=#{password} where `id`=1;
+    </update>
+    <insert id="registerUser" parameterType="com.example.beautiful.common.pojo.LoginPojo">
+        insert INTO users (username,password_hash) values (#{username},#{password});
+    </insert>
+    <select id="selectByusername"
+            parameterType="string"
+            resultType="com.example.beautiful.common.pojo.LoginPojo">
+        select username, password_hash as password
+        from users
+        where username = #{username}
+        limit 1
+        ;
+    </select>
+</mapper>

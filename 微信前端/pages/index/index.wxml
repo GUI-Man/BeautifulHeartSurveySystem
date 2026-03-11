@@ -1,0 +1,85 @@
+<!--index.wxml-->
+<view class="container">
+  <!-- 顶部标题栏 -->
+  <view class="header">
+    <view class="logo-section">
+      <image class="logo-icon" src="/svg/问卷调查.svg" mode="aspectFit"></image>
+      <view class="logo-text">
+        <text class="logo-title">美丽心灵</text>
+        <text class="logo-subtitle">Beautiful mind</text>
+      </view>
+    </view>
+    <text class="welcome-text">美丽心灵小程序，欢迎您</text>
+  </view>
+
+  <!-- 用户名设置区域 -->
+  <view class="username-card">
+    <view class="username-row">
+      <text class="username-label">当前用户名：</text>
+      <text class="username-value">{{username || '未设置'}}</text>
+    </view>
+
+    <view wx:if="{{!isEditingName}}" class="username-actions">
+      <button class="action-btn primary" bindtap="useWechatNickname">使用微信昵称</button>
+      <button class="action-btn" bindtap="startEditName">{{username ? '修改用户名' : '手动设置'}}</button>
+    </view>
+
+    <view wx:else class="edit-wrap">
+      <input
+        class="name-input"
+        placeholder="请输入用户名"
+        maxlength="20"
+        value="{{tempUsername}}"
+        bindinput="onNameInput"
+      />
+      <view class="username-actions">
+        <button class="action-btn primary" bindtap="saveCustomName">保存</button>
+        <button class="action-btn" bindtap="cancelEditName">取消</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 滚动图片区域（接口预留） -->
+  <view class="banner-section">
+    <swiper wx:if="{{bannerList.length > 0}}" class="banner-swiper" indicator-dots="{{true}}" autoplay="{{true}}" interval="{{3000}}" duration="{{500}}">
+      <swiper-item wx:for="{{bannerList}}" wx:key="index">
+        <image class="banner-image" src="{{item}}" mode="aspectFill"></image>
+      </swiper-item>
+    </swiper>
+    <view wx:else class="banner-placeholder">
+      <text class="placeholder-text">滚动图片接口预留区域</text>
+      <text class="placeholder-hint">请在 index.js 的 loadBannerImages() 方法中调用接口</text>
+    </view>
+  </view>
+
+  <!-- 四个功能模块 -->
+  <view class="function-grid">
+    <view class="function-item" bindtap="navigateToQuestionnaire">
+      <view class="function-icon">
+        <image src="/svg/问卷调查.svg" mode="aspectFit"></image>
+      </view>
+      <text class="function-title">问卷调查</text>
+    </view>
+
+    <view class="function-item" bindtap="navigateToVideo">
+      <view class="function-icon">
+        <image src="/svg/视频.svg" mode="aspectFit"></image>
+      </view>
+      <text class="function-title">视频学习</text>
+    </view>
+
+    <view class="function-item" bindtap="navigateToGame">
+      <view class="function-icon">
+        <image src="/svg/小游戏.svg" mode="aspectFit"></image>
+      </view>
+      <text class="function-title">心理小游戏</text>
+    </view>
+
+    <view class="function-item" bindtap="navigateToHelp">
+      <view class="function-icon">
+        <image src="/svg/求助.svg" mode="aspectFit"></image>
+      </view>
+      <text class="function-title">在线求助</text>
+    </view>
+  </view>
+</view>
